@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.env
+.VSCodeCounter
+database.db
+discord.log
+.vscode/
