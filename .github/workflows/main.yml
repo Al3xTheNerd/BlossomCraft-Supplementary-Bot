@@ -9,15 +9,9 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
-      - name: Reload Mystic Bot
+      - name: Reload Bot
         uses: hwalker928/ptero-gitsync@v1.0
         with:
           panel-url: ${{ secrets.PANEL_URL }}
           api-key: ${{ secrets.API_KEY }}
           server-id: ${{ secrets.SERVER_ID }}
-      - name: Reload Blossom Bot
-        uses: hwalker928/ptero-gitsync@v1.0
-        with:
-          panel-url: ${{ secrets.PANEL_URL }}
-          api-key: ${{ secrets.API_KEY }}
-          server-id: ${{ secrets.SERVER_ID_2 }}
