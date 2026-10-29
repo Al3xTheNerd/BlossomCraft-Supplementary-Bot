@@ -4,14 +4,40 @@ from discord.ext import commands
 
 from core.cogs.ErrorDefinitions import *
 from core.db import getItemList, getCrateList, getTagList, getItemCounter, getGroupList, getMiscItemList
-from core.utils import symbolsToRemove, updateFromSite, buildPopularityPaginator
-
+from core.utils import symbolsToRemove, updateFromSite, buildPopularityPaginator, getVoteCounts
+from core.env import siteBaseURL
 
 
 class Misc(commands.Cog):
     def __init__(self, bot):
         self.bot: discord.Bot = bot
     
+    @commands.slash_command(
+        name = "votes",
+        description = "Check how many votes the servers are currently at."
+    )
+    async def showVotes(self,
+                        ctx: discord.ApplicationContext):
+        votes = await getVoteCounts()
+        embed=discord.Embed(
+            title="Vote Counts", 
+            url=f"{siteBaseURL}votes/", 
+            description="The counts shown below are provided thanks to Zodancy's BlossomSuite mod, found on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/blossomsuite) and [Modrinth](https://modrinth.com/mod/blossomsuite)! To help contribute to this counter, use `/bsuite options`, navigate to the `Vote` tab, and make sure `Send Vote Data` is set to `ON`!",
+            colour=0x3c7186
+            )
+        if votes:
+            for server in ["Cherry", "Spirit", "Lotus", "Tulip"]:
+                embed.add_field(name=f"{server}",
+                                    value=f"{votes[server]["count"]}/150\n<t:{int(votes[server]["updated_at"])}:R>",
+                                    inline=True)
+        else:
+            embed.add_field(
+                name=f"Error",
+                value=f"No vote data available!",
+                inline=True)
+        await ctx.respond(embed = embed)
+
+
     @commands.slash_command(
         name = "popularity",
         description = "Shows a list of some of the most popular searched items!")

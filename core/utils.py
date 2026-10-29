@@ -1,12 +1,12 @@
 import discord, io, re, aiohttp, asyncio
 from discord.ext import pages
-
+from datetime import datetime
 import core.db as db
 from core.models.Item import Item, dictToItem
 from core.models.Crate import Crate, dictToCrate
 from core.models.MiscItem import MiscItem, dictToMiscItem
 from core.models.MiscGroup import MiscGroup, dictToMiscGroup
-from core.env import serverName, siteBaseURL
+from core.env import serverName, siteBaseURL, suitePartnerKey
 from PIL import Image
 from typing import List
 
@@ -200,7 +200,39 @@ async def updateFromSite():
         await db.updateGroupList(groups)
         
     return missingPictures, missingMiscPictures
-        
+
+async def getSuiteVoteCounts(session: aiohttp.ClientSession):
+    if suitePartnerKey:
+        async with session.get(
+            "https://suitecore.gg/api/partner/v1/vote",
+            params={"suite":"blossom"},
+            headers={"X-SuiteCore-Partner-Key":suitePartnerKey}
+            ) as res:
+            data = await res.json()
+            reformattedData = {}
+            for server in data["suites"][0]["servers"]:
+                reformattedData[server["name"]] = {
+                    "count": server["votes"],
+                    "updated_at": int(datetime.fromisoformat(server["reportedAt"]).timestamp())
+                }
+            return reformattedData
+
+# The reason the suite data collection is seperated into another function, is to make it easier if multiple API's get involved
+# so that the data can be compared to get the most recent info.
+async def getVoteCounts():
+    async with aiohttp.ClientSession() as session:
+        suiteData = await getSuiteVoteCounts(session)
+    return suiteData
+
+async def sendVoteCountsToSite():
+    votes = await getVoteCounts()
+    if votes:
+        for server in ["Cherry", "Spirit", "Lotus", "Tulip"]:
+            async with aiohttp.ClientSession() as session:
+                async with session.get(f"{siteBaseURL}api/vote/set/{server}/{votes[server]["count"]}/{int(votes[server]["updated_at"])}") as response:
+                    pass
+
+
 def roman_to_int(numeral: str):
     roman_map = {'I': 1, 'V': 5, 'X': 10, 'L': 50, 'C': 100, 'D': 500, 'M': 1000}
     total = 0
