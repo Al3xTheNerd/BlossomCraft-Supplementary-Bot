@@ -4,7 +4,7 @@ from discord.commands import option, SlashCommandGroup
 
 from core.db import getItemListTabComplete, getItemList, getCrateList, getTagList, addOneToItemCounter, getItemCounter
 from core.db import getMiscItemList, getGroupList
-from core.models.Item import itemToEmbed, Item
+from core.models.Item import itemToEmbed, Item, get_item_tags
 from core.models.MiscItem import miscItemToEmbed
 from core.cogs.ErrorDefinitions import *
 from core.utils import buildPaginator, combineImages, convert_roman_in_string, convert_int_to_roman
@@ -142,7 +142,11 @@ class ItemSearch(commands.Cog):
         if not crateList:
             raise NoCratesInDatabaseError
         groupList = await getGroupList()
-        itemsWithTag = [(await itemToEmbed(item, crateList, await addOneToItemCounter(item.ItemName), groupList)) for item in itemsList if tag in [item.TagPrimary, item.TagSecondary, item.TagTertiary, item.TagQuaternary, item.TagQuinary, item.TagSenary, item.TagSeptenary] and "Repeat Appearance" not in [item.TagPrimary, item.TagSecondary, item.TagTertiary, item.TagQuaternary, item.TagQuinary, item.TagSenary, item.TagSeptenary]]
+        itemsWithTag = [
+            (await itemToEmbed(item, crateList, await addOneToItemCounter(item.ItemName), groupList))
+            for item in itemsList
+            if tag in get_item_tags(item) and "Repeat Appearance" not in get_item_tags(item)
+        ]
 
         paginator = buildPaginator(itemsWithTag)
         await paginator.respond(ctx.interaction, ephemeral = False)
@@ -166,8 +170,10 @@ class ItemSearch(commands.Cog):
         for item in itemsList:
             loweredItemHuman = item.ItemHuman.lower()
             if term.lower() in loweredItemHuman or convert_roman_in_string(term).lower() in loweredItemHuman or convert_int_to_roman(term).lower() in loweredItemHuman:
-                if "Repeat Appearance" not in [item.TagPrimary, item.TagSecondary, item.TagTertiary, item.TagQuaternary, item.TagQuinary, item.TagSenary, item.TagSeptenary]:
-                    itemsFound.append((await itemToEmbed(item, crateList, await addOneToItemCounter(item.ItemName), groupList)))
+                if "Repeat Appearance" not in get_item_tags(item):
+                    itemsFound.append(
+                        (await itemToEmbed(item, crateList, await addOneToItemCounter(item.ItemName), groupList))
+                    )
         if not itemsFound:
             raise NoResultsFoundError
         
@@ -262,7 +268,7 @@ class ItemSearch(commands.Cog):
         sortedItems = []
         for item in itemsList:
             meetsAllConditions = False
-            itemTags = [item.TagPrimary, item.TagSecondary, item.TagTertiary, item.TagQuaternary, item.TagQuinary, item.TagSenary, item.TagSeptenary]
+            itemTags = get_item_tags(item)
             if "Repeat Appearance" in itemTags:
                 continue
             if crate != "":
