@@ -131,7 +131,7 @@ def buildPopularityPaginator(pageList: List[discord.Embed]):
 async def updateFromSite():
     async with aiohttp.ClientSession() as session:
         # Get Item List
-        infoPieces = ["id", "CrateID", "TagPrimary", "TagSecondary", "TagTertiary", "TagQuaternary", "TagQuinary", "TagSenary", "TagSeptenary", "WinPercentage", "RarityHuman", "ItemName", "Notes", "ItemHuman", "ImageType", "ConnectedItems"]
+        infoPieces = ["id", "CrateID", "TagPrimary", "TagSecondary", "TagTertiary", "TagQuaternary", "TagQuinary", "TagSenary", "TagSeptenary", "Tags", "WinPercentage", "RarityHuman", "ItemName", "Notes", "ItemHuman", "ImageType", "ConnectedItems"]
         headers = { "I-INCLUDED-INFO" : ";".join(infoPieces)}
         async with session.get(f"{siteBaseURL}api/items", headers = headers) as response:
             itemRes = await response.json()

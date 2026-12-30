@@ -28,8 +28,8 @@ class Misc(commands.Cog):
         if votes:
             for server in ["Cherry", "Spirit", "Lotus", "Tulip"]:
                 embed.add_field(name=f"{server}",
-                                    value=f"{votes[server]["count"]}/150\n<t:{int(votes[server]["updated_at"])}:R>",
-                                    inline=True)
+                                value=f"{votes[server]["count"]}/400\n<t:{int(votes[server]["updated_at"])}:R>",
+                                inline=True)
         else:
             embed.add_field(
                 name=f"Error",
